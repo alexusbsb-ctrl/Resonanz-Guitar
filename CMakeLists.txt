@@ -23,6 +23,8 @@ juce_add_plugin(ResonanzGuitar
 
 juce_add_binary_data(ResonanzAssets SOURCES Resources/guitar.jpg)
 
+juce_generate_juce_header(ResonanzGuitar)
+
 target_sources(ResonanzGuitar PRIVATE
     Source/PluginProcessor.cpp Source/PluginEditor.cpp Source/GuitarVoice.cpp)
 
@@ -31,4 +33,4 @@ target_compile_definitions(ResonanzGuitar PUBLIC
 
 target_link_libraries(ResonanzGuitar PRIVATE ResonanzAssets
     juce::juce_audio_utils juce::juce_dsp
-    PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
+    PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags)
