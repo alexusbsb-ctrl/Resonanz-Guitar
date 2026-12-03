@@ -24,8 +24,9 @@ Instrumento virtual de violão de cordas de aço com **Physical Modeling Synthes
    `C:\Program Files\Common Files\VST3\`.
 
 ## Compilar localmente (Windows)
+Abra um terminal de desenvolvedor do Visual Studio (x64), com CMake e Ninja disponíveis:
 ```
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64
-cmake --build build --config Release
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
 ```
-Requer CMake 3.22+ e Visual Studio 2022. O JUCE é baixado automaticamente.
+Requer CMake 3.22+, Ninja e Visual Studio 2022 com o workload **Desenvolvimento para desktop com C++**. O JUCE é baixado automaticamente.
