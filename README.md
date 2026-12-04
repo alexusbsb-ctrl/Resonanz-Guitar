@@ -1,32 +1,35 @@
-# Resonanz-Violão (VST3 · Windows)
+# Resonanz Steel
 
-Instrumento virtual de violão de cordas de aço com **Physical Modeling Synthesis**
-(guia de onda digital / Karplus-Strong estendido + banco modal de ressonâncias do corpo).
+VST3/Standalone instrument for steel-string acoustic guitar, built with JUCE 8 and C++17.
 
-## Modelos e presets
-**Taylor** (brilhante, articulado): 814ce Studio, Sparkle Strum, Fingerstyle Íntimo, Baby Parlor, Hall Shimmer
-**Martin** (grave profundo, quente): D-28 Dreadnought, HD-28 Bluegrass, 000-18 Vintage, OM Fingerpicker, Deep Ballad
+## Sound engine
+- Karplus–Strong plucked-string synthesis with velocity response.
+- Per-voice delay-line feedback and damping for natural string decay.
+- Pick-position/brightness control changes the excitation spectrum.
+- Broad low/mid soundboard resonances add a wooden body character.
+- 32-voice polyphony, MIDI input and an on-screen keyboard.
 
-> Sons inspirados no caráter tonal desses violões; Taylor e Martin são marcas de seus respectivos donos.
+This is a procedural physical-modeling starting point, not a multisampled guitar. The body model is intentionally lightweight and can be refined with measured impulse responses, coupled-string modeling, fret noise, pick transients and more detailed bridge/body modes.
 
-## Síntese
-- 2 polarizações de corda por nota (leve desafinação = chorus natural)
-- Atraso fracionário por allpass (afinação precisa), allpass de dispersão (rigidez do aço)
-- Filtro de perda ajustável (brilho) e T60 dependente da nota (sustain)
-- Excitação por ruído filtrado (ataque da palheta) + filtro pente (posição da palheta)
-- Corpo: 6 ressonâncias modais por modelo (ar, tampo, fundo, brilho), escaláveis (tamanho)
-- Ambiência (reverb) e saturação suave na saída
+## Build locally
+Install Visual Studio 2022 with the Desktop development with C++ workload and CMake 3.22+.
 
-## Compilar no GitHub
-1. Crie um repositório e envie o conteúdo deste zip (incluindo a pasta `.github`).
-2. A Action **Build Windows VST3** roda automaticamente (ou em *Actions → Run workflow*).
-3. Baixe o artefato `Resonanz-Violao-VST3-Windows` e copie `Resonanz-Violao.vst3` para
-   `C:\Program Files\Common Files\VST3\`.
-
-## Compilar localmente (Windows)
-Abra um terminal de desenvolvedor do Visual Studio (x64), com CMake e Ninja disponíveis:
+```powershell
+cmake -S . -B build -A x64
+cmake --build build --config Release --target ResonanzSteel_VST3
 ```
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
+
+JUCE 8.0.6 is fetched automatically by CMake. The GitHub Actions workflow performs the Windows VST3 build and publishes the plugin folder as an artifact.
+
+## GitHub
+Create an empty repository, extract this project into it, then:
+
+```bash
+git add .
+git commit -m "Initial Resonanz Steel VST3"
+git branch -M main
+git remote add origin https://github.com/SEU-USUARIO/SEU-REPOSITORIO.git
+git push -u origin main
 ```
-Requer CMake 3.22+, Ninja e Visual Studio 2022 com o workload **Desenvolvimento para desktop com C++**. O JUCE é baixado automaticamente.
+
+Open **Actions** on GitHub. When the workflow succeeds, open the run and download `Resonanz-Steel-VST3-Windows`.
