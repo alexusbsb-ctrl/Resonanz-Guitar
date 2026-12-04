@@ -1,5 +1,5 @@
 /*
-    Luthier — physical modelling acoustic guitar
+    Resonanz Steel — physical modelling acoustic guitar
     Reverb.h — small, musical Schroeder/Freeverb-style room.
 
     Kept deliberately simple and deterministic: 8 damped comb filters in
@@ -12,7 +12,7 @@
 #include <cmath>
 #include <vector>
 
-namespace luthier
+namespace resonanz
 {
 
 class Reverb
@@ -137,4 +137,4 @@ private:
     float feedback = 0.84f, damp = 0.28f;
 };
 
-} // namespace luthier
+} // namespace resonanz

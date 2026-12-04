@@ -1,16 +1,10 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(Luthier VERSION 1.0.0 LANGUAGES C CXX)
+project(ResonanzSteel VERSION 1.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
-
-if (APPLE)
-    set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "Minimum macOS version" FORCE)
-    # Build a universal binary when configured on Apple Silicon or Intel.
-    set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE STRING "macOS architectures" FORCE)
-endif()
 
 if (MSVC)
     add_compile_options(/MP)
@@ -32,33 +26,33 @@ FetchContent_MakeAvailable(JUCE)
 # ---------------------------------------------------------------------------
 # Plugin target
 # ---------------------------------------------------------------------------
-juce_add_plugin(Luthier
-    COMPANY_NAME               "Luthier Audio"
-    BUNDLE_ID                  "com.luthieraudio.luthier"
+juce_add_plugin(ResonanzSteel
+    COMPANY_NAME               "Resonanz Audio"
+    BUNDLE_ID                  "com.resonanzaudio.resonanzsteel"
     IS_SYNTH                   TRUE
     NEEDS_MIDI_INPUT           TRUE
     NEEDS_MIDI_OUTPUT          FALSE
     IS_MIDI_EFFECT             FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     COPY_PLUGIN_AFTER_BUILD    FALSE
-    PLUGIN_MANUFACTURER_CODE   LTHR
-    PLUGIN_CODE                LTH1
+    PLUGIN_MANUFACTURER_CODE   RSNZ
+    PLUGIN_CODE                RSN1
     FORMATS                    VST3 Standalone
-    PRODUCT_NAME               "Luthier"
+    PRODUCT_NAME               "Resonanz Steel"
     VERSION                    "1.0.0"
-    COMPANY_COPYRIGHT          "Copyright (c) 2026 Luthier Audio")
+    COMPANY_COPYRIGHT          "Copyright (c) 2026 Resonanz Audio")
 
-target_sources(Luthier PRIVATE
+target_sources(ResonanzSteel PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp)
 
-target_compile_definitions(Luthier PUBLIC
+target_compile_definitions(ResonanzSteel PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
     JUCE_STRICT_REFCOUNTEDPOINTER=1)
 
-target_link_libraries(Luthier PRIVATE
+target_link_libraries(ResonanzSteel PRIVATE
     juce::juce_audio_utils
     juce::juce_audio_processors
     juce::juce_gui_basics
@@ -69,13 +63,13 @@ target_link_libraries(Luthier PRIVATE
 
 # ---------------------------------------------------------------------------
 # Optional offline renderer (no JUCE, no plugin host needed)
-#   cmake -B build -DLUTHIER_BUILD_TOOLS=ON
-#   ./build/LuthierOffline demo.wav
+#   cmake -B build -DRESONANZ_BUILD_TOOLS=ON
+#   ./build/ResonanzOffline demo.wav
 # ---------------------------------------------------------------------------
-option(LUTHIER_BUILD_TOOLS "Build the standalone offline DSP renderer" OFF)
+option(RESONANZ_BUILD_TOOLS "Build the standalone offline DSP renderer" OFF)
 
-if (LUTHIER_BUILD_TOOLS)
-    add_executable(LuthierOffline tools/offline_render.cpp)
-    target_include_directories(LuthierOffline PRIVATE Source/dsp)
-    target_compile_features(LuthierOffline PRIVATE cxx_std_17)
+if (RESONANZ_BUILD_TOOLS)
+    add_executable(ResonanzOffline tools/offline_render.cpp)
+    target_include_directories(ResonanzOffline PRIVATE Source/dsp)
+    target_compile_features(ResonanzOffline PRIVATE cxx_std_17)
 endif()

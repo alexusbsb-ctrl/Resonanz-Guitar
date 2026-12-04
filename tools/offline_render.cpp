@@ -1,13 +1,13 @@
 /*
-    Luthier — offline DSP renderer (optional developer tool).
+    Resonanz Steel — offline DSP renderer (optional developer tool).
 
     Builds the same physical model as the plugin, without JUCE or a host, and
     writes a stereo WAV file so the sound can be auditioned and regression
     tested in CI or on a laptop.
 
-        cmake -B build -DLUTHIER_BUILD_TOOLS=ON
+        cmake -B build -DRESONANZ_BUILD_TOOLS=ON
         cmake --build build --config Release
-        ./build/LuthierOffline demo.wav
+        ./build/ResonanzOffline demo.wav
 */
 #include "GuitarString.h"
 #include "GuitarBody.h"
@@ -95,20 +95,20 @@ namespace
 
 int main (int argc, char** argv)
 {
-    const std::string path = (argc > 1) ? argv[1] : "luthier_demo.wav";
+    const std::string path = (argc > 1) ? argv[1] : "resonanz_demo.wav";
 
-    luthier::GuitarString strings[numStrings];
-    luthier::GuitarString sympathetic[numStrings];
-    luthier::GuitarBody body;
-    luthier::Reverb reverb;
+    resonanz::GuitarString strings[numStrings];
+    resonanz::GuitarString sympathetic[numStrings];
+    resonanz::GuitarBody body;
+    resonanz::Reverb reverb;
 
     for (int i = 0; i < numStrings; ++i)
     {
         strings[i].prepare (sampleRate);
         strings[i].setFrequency ((float) noteToHz (openMidi[i]));
-        strings[i].setDampingSeconds (9.0f);
-        strings[i].setBrightness (0.60f);
-        strings[i].setInharmonicity (0.32f);
+        strings[i].setDampingSeconds (12.0f);
+        strings[i].setBrightness (0.66f);
+        strings[i].setInharmonicity (0.52f);
 
         sympathetic[i].prepare (sampleRate);
         sympathetic[i].setFrequency ((float) noteToHz (openMidi[i]));
@@ -118,7 +118,7 @@ int main (int argc, char** argv)
     }
 
     body.prepare (sampleRate);
-    body.setCharacter (0.5f);
+    body.setCharacter (0.93f);
     reverb.prepare (sampleRate);
     reverb.setParameters (0.8f, 0.3f);
 
@@ -160,7 +160,7 @@ int main (int argc, char** argv)
             }
 
             strings[best].setFrequency ((float) noteToHz (note));
-            strings[best].trigger (hits[nextHit].velocity, 0.14f, 0.62f);
+            strings[best].trigger (hits[nextHit].velocity, 0.13f, 0.85f);
             ++nextHit;
         }
 

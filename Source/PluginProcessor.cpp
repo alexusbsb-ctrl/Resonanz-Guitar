@@ -1,5 +1,5 @@
 /*
-    Luthier — physical modelling acoustic guitar
+    Resonanz Steel — physical modelling acoustic guitar
     PluginProcessor.cpp
 */
 #include "PluginProcessor.h"
@@ -31,59 +31,75 @@ namespace
 
     const FactoryPreset factoryPresets[] =
     {
-        { "Concert Nylon", {
-            { ParamID::tuning, 0 }, { ParamID::capo, 0 }, { ParamID::pickPos, 0.18f },
-            { ParamID::pickHard, 0.32f }, { ParamID::damping, 7.0f }, { ParamID::brightness, 0.48f },
-            { ParamID::inharm, 0.18f }, { ParamID::body, 0.86f }, { ParamID::bodyChar, 0.42f },
-            { ParamID::sympathetic, 0.28f }, { ParamID::drive, 0.08f }, { ParamID::width, 0.72f },
-            { ParamID::reverb, 0.26f }, { ParamID::strum, 18.0f }, { ParamID::velSens, 0.70f },
+        { "Martin D-28", {
+            { ParamID::tuning, 0 }, { ParamID::capo, 0 }, { ParamID::pickPos, 0.13f },
+            { ParamID::pickHard, 0.85f }, { ParamID::damping, 12.0f }, { ParamID::brightness, 0.66f },
+            { ParamID::inharm, 0.52f }, { ParamID::body, 0.94f }, { ParamID::bodyChar, 0.93f },
+            { ParamID::sympathetic, 0.22f }, { ParamID::drive, 0.14f }, { ParamID::width, 0.80f },
+            { ParamID::reverb, 0.22f }, { ParamID::strum, 14.0f }, { ParamID::velSens, 0.62f },
             { ParamID::output, 0.0f } } },
 
-        { "Bossa Nylon", {
-            { ParamID::tuning, 0 }, { ParamID::capo, 0 }, { ParamID::pickPos, 0.28f },
-            { ParamID::pickHard, 0.22f }, { ParamID::damping, 6.0f }, { ParamID::brightness, 0.42f },
-            { ParamID::inharm, 0.15f }, { ParamID::body, 0.92f }, { ParamID::bodyChar, 0.38f },
-            { ParamID::sympathetic, 0.35f }, { ParamID::drive, 0.05f }, { ParamID::width, 0.62f },
-            { ParamID::reverb, 0.18f }, { ParamID::strum, 24.0f }, { ParamID::velSens, 0.78f },
-            { ParamID::output, 0.0f } } },
-
-        { "Steel Dreadnought", {
+        { "Martin D-18", {
             { ParamID::tuning, 0 }, { ParamID::capo, 0 }, { ParamID::pickPos, 0.12f },
-            { ParamID::pickHard, 0.86f }, { ParamID::damping, 11.0f }, { ParamID::brightness, 0.78f },
-            { ParamID::inharm, 0.50f }, { ParamID::body, 0.72f }, { ParamID::bodyChar, 0.72f },
-            { ParamID::sympathetic, 0.18f }, { ParamID::drive, 0.15f }, { ParamID::width, 0.78f },
-            { ParamID::reverb, 0.20f }, { ParamID::strum, 12.0f }, { ParamID::velSens, 0.60f },
+            { ParamID::pickHard, 0.90f }, { ParamID::damping, 9.5f }, { ParamID::brightness, 0.74f },
+            { ParamID::inharm, 0.50f }, { ParamID::body, 0.86f }, { ParamID::bodyChar, 0.86f },
+            { ParamID::sympathetic, 0.16f }, { ParamID::drive, 0.18f }, { ParamID::width, 0.72f },
+            { ParamID::reverb, 0.18f }, { ParamID::strum, 12.0f }, { ParamID::velSens, 0.58f },
             { ParamID::output, 0.0f } } },
 
-        { "Fingerstyle OM", {
+        { "Martin 000-28", {
+            { ParamID::tuning, 0 }, { ParamID::capo, 0 }, { ParamID::pickPos, 0.19f },
+            { ParamID::pickHard, 0.55f }, { ParamID::damping, 9.0f }, { ParamID::brightness, 0.55f },
+            { ParamID::inharm, 0.45f }, { ParamID::body, 0.90f }, { ParamID::bodyChar, 0.40f },
+            { ParamID::sympathetic, 0.30f }, { ParamID::drive, 0.10f }, { ParamID::width, 0.76f },
+            { ParamID::reverb, 0.24f }, { ParamID::strum, 18.0f }, { ParamID::velSens, 0.72f },
+            { ParamID::output, 0.0f } } },
+
+        { "Martin OM-28", {
+            { ParamID::tuning, 0 }, { ParamID::capo, 0 }, { ParamID::pickPos, 0.16f },
+            { ParamID::pickHard, 0.62f }, { ParamID::damping, 10.0f }, { ParamID::brightness, 0.63f },
+            { ParamID::inharm, 0.44f }, { ParamID::body, 0.84f }, { ParamID::bodyChar, 0.46f },
+            { ParamID::sympathetic, 0.32f }, { ParamID::drive, 0.10f }, { ParamID::width, 0.78f },
+            { ParamID::reverb, 0.26f }, { ParamID::strum, 20.0f }, { ParamID::velSens, 0.74f },
+            { ParamID::output, 0.0f } } },
+
+        { "Taylor 814ce", {
+            { ParamID::tuning, 0 }, { ParamID::capo, 0 }, { ParamID::pickPos, 0.14f },
+            { ParamID::pickHard, 0.72f }, { ParamID::damping, 11.0f }, { ParamID::brightness, 0.78f },
+            { ParamID::inharm, 0.55f }, { ParamID::body, 0.80f }, { ParamID::bodyChar, 0.62f },
+            { ParamID::sympathetic, 0.20f }, { ParamID::drive, 0.12f }, { ParamID::width, 0.86f },
+            { ParamID::reverb, 0.25f }, { ParamID::strum, 16.0f }, { ParamID::velSens, 0.66f },
+            { ParamID::output, 0.0f } } },
+
+        { "Taylor 514ce", {
             { ParamID::tuning, 0 }, { ParamID::capo, 0 }, { ParamID::pickPos, 0.21f },
-            { ParamID::pickHard, 0.44f }, { ParamID::damping, 9.0f }, { ParamID::brightness, 0.62f },
-            { ParamID::inharm, 0.38f }, { ParamID::body, 0.80f }, { ParamID::bodyChar, 0.55f },
-            { ParamID::sympathetic, 0.30f }, { ParamID::drive, 0.10f }, { ParamID::width, 0.70f },
-            { ParamID::reverb, 0.30f }, { ParamID::strum, 30.0f }, { ParamID::velSens, 0.80f },
+            { ParamID::pickHard, 0.45f }, { ParamID::damping, 8.5f }, { ParamID::brightness, 0.52f },
+            { ParamID::inharm, 0.42f }, { ParamID::body, 0.88f }, { ParamID::bodyChar, 0.55f },
+            { ParamID::sympathetic, 0.34f }, { ParamID::drive, 0.08f }, { ParamID::width, 0.70f },
+            { ParamID::reverb, 0.30f }, { ParamID::strum, 24.0f }, { ParamID::velSens, 0.80f },
             { ParamID::output, 0.0f } } },
 
-        { "Ambient Bloom", {
-            { ParamID::tuning, 2 }, { ParamID::capo, 0 }, { ParamID::pickPos, 0.30f },
-            { ParamID::pickHard, 0.20f }, { ParamID::damping, 16.0f }, { ParamID::brightness, 0.55f },
-            { ParamID::inharm, 0.30f }, { ParamID::body, 0.95f }, { ParamID::bodyChar, 0.60f },
-            { ParamID::sympathetic, 0.55f }, { ParamID::drive, 0.20f }, { ParamID::width, 0.95f },
-            { ParamID::reverb, 0.62f }, { ParamID::strum, 40.0f }, { ParamID::velSens, 0.85f },
+        { "Taylor 314ce", {
+            { ParamID::tuning, 0 }, { ParamID::capo, 0 }, { ParamID::pickPos, 0.15f },
+            { ParamID::pickHard, 0.78f }, { ParamID::damping, 9.0f }, { ParamID::brightness, 0.72f },
+            { ParamID::inharm, 0.50f }, { ParamID::body, 0.76f }, { ParamID::bodyChar, 0.58f },
+            { ParamID::sympathetic, 0.18f }, { ParamID::drive, 0.14f }, { ParamID::width, 0.74f },
+            { ParamID::reverb, 0.20f }, { ParamID::strum, 14.0f }, { ParamID::velSens, 0.60f },
             { ParamID::output, 0.0f } } },
 
-        { "Muted Percussive", {
-            { ParamID::tuning, 1 }, { ParamID::capo, 0 }, { ParamID::pickPos, 0.08f },
-            { ParamID::pickHard, 0.95f }, { ParamID::damping, 2.5f }, { ParamID::brightness, 0.85f },
-            { ParamID::inharm, 0.60f }, { ParamID::body, 0.55f }, { ParamID::bodyChar, 0.80f },
-            { ParamID::sympathetic, 0.05f }, { ParamID::drive, 0.30f }, { ParamID::width, 0.50f },
-            { ParamID::reverb, 0.12f }, { ParamID::strum, 6.0f }, { ParamID::velSens, 0.50f },
+        { "Taylor GS Mini", {
+            { ParamID::tuning, 0 }, { ParamID::capo, 0 }, { ParamID::pickPos, 0.10f },
+            { ParamID::pickHard, 0.82f }, { ParamID::damping, 7.0f }, { ParamID::brightness, 0.69f },
+            { ParamID::inharm, 0.46f }, { ParamID::body, 0.72f }, { ParamID::bodyChar, 0.16f },
+            { ParamID::sympathetic, 0.12f }, { ParamID::drive, 0.16f }, { ParamID::width, 0.62f },
+            { ParamID::reverb, 0.16f }, { ParamID::strum, 10.0f }, { ParamID::velSens, 0.52f },
             { ParamID::output, 0.0f } } }
     };
 }
 
-LuthierAudioProcessor::LuthierAudioProcessor()
+ResonanzAudioProcessor::ResonanzAudioProcessor()
     : AudioProcessor (BusesProperties().withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      apvts (*this, nullptr, "PARAMETERS", createLuthierLayout())
+      apvts (*this, nullptr, "PARAMETERS", createResonanzLayout())
 {
     pPickPos     = apvts.getRawParameterValue (ParamID::pickPos);
     pPickHard    = apvts.getRawParameterValue (ParamID::pickHard);
@@ -103,7 +119,7 @@ LuthierAudioProcessor::LuthierAudioProcessor()
     pCapo        = apvts.getRawParameterValue (ParamID::capo);
 }
 
-void LuthierAudioProcessor::prepareToPlay (double sampleRate, int)
+void ResonanzAudioProcessor::prepareToPlay (double sampleRate, int)
 {
     currentSampleRate = sampleRate;
 
@@ -150,11 +166,11 @@ void LuthierAudioProcessor::prepareToPlay (double sampleRate, int)
     updateSympatheticTuning();
 }
 
-void LuthierAudioProcessor::releaseResources()
+void ResonanzAudioProcessor::releaseResources()
 {
 }
 
-bool LuthierAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
+bool ResonanzAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
     if (layouts.getMainOutputChannelSet() != juce::AudioChannelSet::stereo())
         return false;
@@ -162,12 +178,12 @@ bool LuthierAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) 
     return layouts.getMainInputChannelSet() == juce::AudioChannelSet::disabled();
 }
 
-float LuthierAudioProcessor::frequencyOf (int midiNote) const
+float ResonanzAudioProcessor::frequencyOf (int midiNote) const
 {
     return 440.0f * std::pow (2.0f, (float) (midiNote - 69) / 12.0f);
 }
 
-int LuthierAudioProcessor::chooseString (int midiNote) const
+int ResonanzAudioProcessor::chooseString (int midiNote) const
 {
     const int tuningIndex = juce::jlimit (0, 5, (int) pTuning->load());
     const int capo = juce::jlimit (0, 7, (int) pCapo->load());
@@ -206,7 +222,7 @@ int LuthierAudioProcessor::chooseString (int midiNote) const
     return best;
 }
 
-void LuthierAudioProcessor::updateSympatheticTuning()
+void ResonanzAudioProcessor::updateSympatheticTuning()
 {
     const int tuningIndex = juce::jlimit (0, 5, (int) pTuning->load());
     const int capo = juce::jlimit (0, 7, (int) pCapo->load());
@@ -226,7 +242,7 @@ void LuthierAudioProcessor::updateSympatheticTuning()
     }
 }
 
-void LuthierAudioProcessor::triggerString (int stringIndex, int note, float velocity)
+void ResonanzAudioProcessor::triggerString (int stringIndex, int note, float velocity)
 {
     if (stringIndex < 0 || stringIndex >= numStrings)
         return;
@@ -244,14 +260,14 @@ void LuthierAudioProcessor::triggerString (int stringIndex, int note, float velo
     stringNote[stringIndex] = note;
 }
 
-void LuthierAudioProcessor::releaseNote (int note)
+void ResonanzAudioProcessor::releaseNote (int note)
 {
     for (int s = 0; s < numStrings; ++s)
         if (stringNote[s] == note)
             strings[s].release();
 }
 
-void LuthierAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
+void ResonanzAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
 
@@ -513,12 +529,12 @@ void LuthierAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce
         energies[(size_t) s].store (strings[s].getEnergy(), std::memory_order_relaxed);
 }
 
-juce::AudioProcessorEditor* LuthierAudioProcessor::createEditor()
+juce::AudioProcessorEditor* ResonanzAudioProcessor::createEditor()
 {
-    return new LuthierAudioProcessorEditor (*this);
+    return new ResonanzAudioProcessorEditor (*this);
 }
 
-void LuthierAudioProcessor::applyProgram (int index)
+void ResonanzAudioProcessor::applyProgram (int index)
 {
     index = juce::jlimit (0, numPrograms - 1, index);
 
@@ -531,7 +547,7 @@ void LuthierAudioProcessor::applyProgram (int index)
     currentProgram = index;
 }
 
-void LuthierAudioProcessor::handleAsyncUpdate()
+void ResonanzAudioProcessor::handleAsyncUpdate()
 {
     const int p = pendingProgram.exchange (-1);
 
@@ -539,12 +555,12 @@ void LuthierAudioProcessor::handleAsyncUpdate()
         setCurrentProgram (p);
 }
 
-void LuthierAudioProcessor::setCurrentProgram (int index)
+void ResonanzAudioProcessor::setCurrentProgram (int index)
 {
     applyProgram (index);
 }
 
-const juce::String LuthierAudioProcessor::getProgramName (int index)
+const juce::String ResonanzAudioProcessor::getProgramName (int index)
 {
     if (index < 0 || index >= numPrograms)
         return {};
@@ -552,7 +568,7 @@ const juce::String LuthierAudioProcessor::getProgramName (int index)
     return factoryPresets[index].name;
 }
 
-void LuthierAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
+void ResonanzAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     if (auto state = apvts.copyState(); state.isValid())
     {
@@ -561,7 +577,7 @@ void LuthierAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
     }
 }
 
-void LuthierAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
+void ResonanzAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
     if (auto xml = getXmlFromBinary (data, sizeInBytes))
         if (xml->hasTagName (apvts.state.getType()))
@@ -570,5 +586,5 @@ void LuthierAudioProcessor::setStateInformation (const void* data, int sizeInByt
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
-    return new LuthierAudioProcessor();
+    return new ResonanzAudioProcessor();
 }

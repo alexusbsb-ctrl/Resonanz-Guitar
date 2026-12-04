@@ -1,5 +1,5 @@
 /*
-    Luthier — physical modelling acoustic guitar
+    Resonanz Steel — physical modelling acoustic guitar
     PluginEditor.h
 */
 #pragma once
@@ -8,12 +8,12 @@
 
 #include "PluginProcessor.h"
 
-class LuthierAudioProcessorEditor final : public juce::AudioProcessorEditor,
+class ResonanzAudioProcessorEditor final : public juce::AudioProcessorEditor,
                                           private juce::Timer
 {
 public:
-    explicit LuthierAudioProcessorEditor (LuthierAudioProcessor&);
-    ~LuthierAudioProcessorEditor() override;
+    explicit ResonanzAudioProcessorEditor (ResonanzAudioProcessor&);
+    ~ResonanzAudioProcessorEditor() override;
 
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -25,7 +25,7 @@ private:
 
     struct Knob final : public juce::Component
     {
-        Knob (LuthierAudioProcessor&, const juce::String& parameterID,
+        Knob (ResonanzAudioProcessor&, const juce::String& parameterID,
               const juce::String& displayName, const juce::String& suffix = {});
 
         void resized() override;
@@ -37,7 +37,7 @@ private:
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Knob)
     };
 
-    class LuthierLookAndFeel final : public juce::LookAndFeel_V4
+    class ResonanzLookAndFeel final : public juce::LookAndFeel_V4
     {
     public:
         void drawRotarySlider (juce::Graphics&, int x, int y, int width, int height,
@@ -45,8 +45,8 @@ private:
                                float rotaryEndAngle, juce::Slider&) override;
     };
 
-    LuthierAudioProcessor& processor;
-    LuthierLookAndFeel lookAndFeel;
+    ResonanzAudioProcessor& processor;
+    ResonanzLookAndFeel lookAndFeel;
 
     struct KnobEntry
     {
@@ -68,5 +68,5 @@ private:
 
     float phases[6] { 0.0f, 1.1f, 2.3f, 3.7f, 4.9f, 5.6f };
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LuthierAudioProcessorEditor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ResonanzAudioProcessorEditor)
 };

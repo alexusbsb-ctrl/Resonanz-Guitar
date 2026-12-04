@@ -1,5 +1,5 @@
 /*
-    Luthier — physical modelling acoustic guitar
+    Resonanz Steel — physical modelling acoustic guitar
     Parameters.h — parameter identifiers and APVTS layout.
 */
 #pragma once
@@ -26,7 +26,7 @@ namespace ParamID
     inline constexpr const char* output      = "output";
 }
 
-inline juce::AudioProcessorValueTreeState::ParameterLayout createLuthierLayout()
+inline juce::AudioProcessorValueTreeState::ParameterLayout createResonanzLayout()
 {
     using namespace juce;
 
@@ -41,33 +41,33 @@ inline juce::AudioProcessorValueTreeState::ParameterLayout createLuthierLayout()
 
     layout.add (std::make_unique<AudioParameterFloat> (
         ParameterID { ParamID::pickPos, 1 }, "Pick Position",
-        NormalisableRange<float> (0.02f, 0.48f, 0.001f), 0.14f,
+        NormalisableRange<float> (0.02f, 0.48f, 0.001f), 0.13f,
         AudioParameterFloatAttributes().withLabel ("pos")));
 
     layout.add (std::make_unique<AudioParameterFloat> (
         ParameterID { ParamID::pickHard, 1 }, "Pick Hardness",
-        NormalisableRange<float> (0.0f, 1.0f, 0.001f), 0.62f));
+        NormalisableRange<float> (0.0f, 1.0f, 0.001f), 0.85f));
 
     layout.add (std::make_unique<AudioParameterFloat> (
         ParameterID { ParamID::damping, 1 }, "String Decay",
-        NormalisableRange<float> (1.5f, 20.0f, 0.01f), 9.0f,
+        NormalisableRange<float> (1.5f, 20.0f, 0.01f), 12.0f,
         AudioParameterFloatAttributes().withLabel ("s")));
 
     layout.add (std::make_unique<AudioParameterFloat> (
         ParameterID { ParamID::brightness, 1 }, "Brightness",
-        NormalisableRange<float> (0.0f, 1.0f, 0.001f), 0.60f));
+        NormalisableRange<float> (0.0f, 1.0f, 0.001f), 0.66f));
 
     layout.add (std::make_unique<AudioParameterFloat> (
         ParameterID { ParamID::inharm, 1 }, "Inharmonicity",
-        NormalisableRange<float> (0.0f, 1.0f, 0.001f), 0.32f));
+        NormalisableRange<float> (0.0f, 1.0f, 0.001f), 0.52f));
 
     layout.add (std::make_unique<AudioParameterFloat> (
         ParameterID { ParamID::body, 1 }, "Body",
-        NormalisableRange<float> (0.0f, 1.0f, 0.001f), 0.78f));
+        NormalisableRange<float> (0.0f, 1.0f, 0.001f), 0.94f));
 
     layout.add (std::make_unique<AudioParameterFloat> (
         ParameterID { ParamID::bodyChar, 1 }, "Body Size",
-        NormalisableRange<float> (0.0f, 1.0f, 0.001f), 0.50f));
+        NormalisableRange<float> (0.0f, 1.0f, 0.001f), 0.93f));
 
     layout.add (std::make_unique<AudioParameterFloat> (
         ParameterID { ParamID::sympathetic, 1 }, "Sympathetic",
@@ -75,11 +75,11 @@ inline juce::AudioProcessorValueTreeState::ParameterLayout createLuthierLayout()
 
     layout.add (std::make_unique<AudioParameterFloat> (
         ParameterID { ParamID::drive, 1 }, "Drive",
-        NormalisableRange<float> (0.0f, 1.0f, 0.001f), 0.10f));
+        NormalisableRange<float> (0.0f, 1.0f, 0.001f), 0.14f));
 
     layout.add (std::make_unique<AudioParameterFloat> (
         ParameterID { ParamID::width, 1 }, "Width",
-        NormalisableRange<float> (0.0f, 1.0f, 0.001f), 0.70f));
+        NormalisableRange<float> (0.0f, 1.0f, 0.001f), 0.80f));
 
     layout.add (std::make_unique<AudioParameterFloat> (
         ParameterID { ParamID::reverb, 1 }, "Room",
@@ -87,7 +87,7 @@ inline juce::AudioProcessorValueTreeState::ParameterLayout createLuthierLayout()
 
     layout.add (std::make_unique<AudioParameterFloat> (
         ParameterID { ParamID::strum, 1 }, "Strum Spread",
-        NormalisableRange<float> (0.0f, 60.0f, 0.1f), 16.0f,
+        NormalisableRange<float> (0.0f, 60.0f, 0.1f), 14.0f,
         AudioParameterFloatAttributes().withLabel ("ms")));
 
     layout.add (std::make_unique<AudioParameterFloat> (

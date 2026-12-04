@@ -1,5 +1,5 @@
 /*
-    Luthier — physical modelling acoustic guitar
+    Resonanz Steel — physical modelling acoustic guitar
     PluginProcessor.h
 */
 #pragma once
@@ -13,14 +13,14 @@
 #include "dsp/GuitarBody.h"
 #include "dsp/Reverb.h"
 
-class LuthierAudioProcessor final : public juce::AudioProcessor,
+class ResonanzAudioProcessor final : public juce::AudioProcessor,
                                     private juce::AsyncUpdater
 {
 public:
     static constexpr int numStrings = 6;
 
-    LuthierAudioProcessor();
-    ~LuthierAudioProcessor() override = default;
+    ResonanzAudioProcessor();
+    ~ResonanzAudioProcessor() override = default;
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override;
@@ -77,10 +77,10 @@ private:
     void handleAsyncUpdate() override;
     void updateSympatheticTuning();
 
-    luthier::GuitarString strings[numStrings];
-    luthier::GuitarString sympatheticStrings[numStrings];
-    luthier::GuitarBody body;
-    luthier::Reverb reverb;
+    resonanz::GuitarString strings[numStrings];
+    resonanz::GuitarString sympatheticStrings[numStrings];
+    resonanz::GuitarBody body;
+    resonanz::Reverb reverb;
 
     std::array<std::atomic<float>, numStrings> energies {};
     int stringNote[numStrings] = { -1, -1, -1, -1, -1, -1 };
@@ -118,7 +118,7 @@ private:
     int currentProgram = 0;
     std::atomic<int> pendingProgram { -1 };
 
-    static constexpr int numPrograms = 6;
+    static constexpr int numPrograms = 8;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LuthierAudioProcessor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ResonanzAudioProcessor)
 };

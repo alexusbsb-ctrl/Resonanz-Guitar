@@ -1,5 +1,5 @@
 /*
-    Luthier — physical modelling acoustic guitar
+    Resonanz Steel — physical modelling acoustic guitar
     PluginEditor.cpp
 */
 #include "PluginEditor.h"
@@ -18,7 +18,7 @@ namespace
 }
 
 //==============================================================================
-LuthierAudioProcessorEditor::Knob::Knob (LuthierAudioProcessor& p,
+ResonanzAudioProcessorEditor::Knob::Knob (ResonanzAudioProcessor& p,
                                          const juce::String& parameterID,
                                          const juce::String& displayName,
                                          const juce::String& suffix)
@@ -46,7 +46,7 @@ LuthierAudioProcessorEditor::Knob::Knob (LuthierAudioProcessor& p,
         p.apvts, parameterID, slider);
 }
 
-void LuthierAudioProcessorEditor::Knob::resized()
+void ResonanzAudioProcessorEditor::Knob::resized()
 {
     auto r = getLocalBounds();
     nameLabel.setBounds (r.removeFromTop (15));
@@ -54,7 +54,7 @@ void LuthierAudioProcessorEditor::Knob::resized()
 }
 
 //==============================================================================
-void LuthierAudioProcessorEditor::LuthierLookAndFeel::drawRotarySlider (
+void ResonanzAudioProcessorEditor::ResonanzLookAndFeel::drawRotarySlider (
     juce::Graphics& g, int x, int y, int width, int height,
     float sliderPos, float rotaryStartAngle, float rotaryEndAngle, juce::Slider&)
 {
@@ -105,7 +105,7 @@ void LuthierAudioProcessorEditor::LuthierLookAndFeel::drawRotarySlider (
 }
 
 //==============================================================================
-LuthierAudioProcessorEditor::LuthierAudioProcessorEditor (LuthierAudioProcessor& p)
+ResonanzAudioProcessorEditor::ResonanzAudioProcessorEditor (ResonanzAudioProcessor& p)
     : AudioProcessorEditor (&p),
       processor (p),
       keyboard (p.keyboardState, juce::MidiKeyboardComponent::horizontalKeyboard)
@@ -207,13 +207,13 @@ LuthierAudioProcessorEditor::LuthierAudioProcessorEditor (LuthierAudioProcessor&
     startTimerHz (30);
 }
 
-LuthierAudioProcessorEditor::~LuthierAudioProcessorEditor()
+ResonanzAudioProcessorEditor::~ResonanzAudioProcessorEditor()
 {
     stopTimer();
     setLookAndFeel (nullptr);
 }
 
-void LuthierAudioProcessorEditor::resized()
+void ResonanzAudioProcessorEditor::resized()
 {
     auto area = getLocalBounds().reduced (20);
 
@@ -252,7 +252,7 @@ void LuthierAudioProcessorEditor::resized()
     }
 }
 
-void LuthierAudioProcessorEditor::timerCallback()
+void ResonanzAudioProcessorEditor::timerCallback()
 {
     for (int i = 0; i < 6; ++i)
     {
@@ -269,7 +269,7 @@ void LuthierAudioProcessorEditor::timerCallback()
 }
 
 //==============================================================================
-void LuthierAudioProcessorEditor::paint (juce::Graphics& g)
+void ResonanzAudioProcessorEditor::paint (juce::Graphics& g)
 {
     const auto bounds = getLocalBounds().toFloat();
 
@@ -388,7 +388,7 @@ void LuthierAudioProcessorEditor::paint (juce::Graphics& g)
     }
 }
 
-float LuthierAudioProcessorEditor::amplitudeScale (float amp, float energy)
+float ResonanzAudioProcessorEditor::amplitudeScale (float amp, float energy)
 {
     return amp * (0.35f + 0.65f * energy);
 }

@@ -1,5 +1,5 @@
 /*
-    Luthier — physical modelling acoustic guitar
+    Resonanz Steel — physical modelling acoustic guitar
     GuitarBody.h — radiating body / soundboard model.
 
     The guitar body is a set of lightly damped resonances (Helmholtz air mode,
@@ -14,7 +14,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace luthier
+namespace resonanz
 {
 
 class GuitarBody
@@ -119,9 +119,11 @@ private:
             { 0.00f, -0.18f, 0.14f, -0.10f, 0.16f, -0.20f,
               0.12f, -0.14f, 0.18f, -0.12f, 0.10f, 0.00f };
 
-        // character: 0 = small/parlour body, 1 = large rosewood body
-        const float size = 0.86f + 0.28f * character;
-        const float qScale = 0.75f + 0.55f * character;
+        // character: 0 = small body (GS Mini / parlour), 1 = large rosewood
+        // dreadnought. The range is deliberately wide so the eight factory
+        // voices are clearly different instruments, not EQ variations.
+        const float size = 0.70f + 0.60f * character;
+        const float qScale = 0.65f + 0.70f * character;
 
         // one-pole radiation roll-off around 6 kHz
         airCoef = 1.0f - std::exp (-6.28318530718f * 6000.0f / sr);
@@ -149,4 +151,4 @@ private:
     float airCoef = 0.5f;
 };
 
-} // namespace luthier
+} // namespace resonanz

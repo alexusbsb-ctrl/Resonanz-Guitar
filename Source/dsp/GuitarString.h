@@ -1,5 +1,5 @@
 /*
-    Luthier — physical modelling acoustic guitar
+    Resonanz Steel — physical modelling acoustic guitar
     GuitarString.h — digital waveguide string model.
 
     Pure C++ (no JUCE) so it can be unit-tested offline.
@@ -29,7 +29,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace luthier
+namespace resonanz
 {
 
 class GuitarString
@@ -313,4 +313,4 @@ private:
     std::uint32_t rng = 0x9E3779B9u;
 };
 
-} // namespace luthier
+} // namespace resonanz
