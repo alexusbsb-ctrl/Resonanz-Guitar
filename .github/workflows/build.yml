@@ -1,27 +1,107 @@
-name: Build Resonanz Steel
+name: Build VST3
+
 on:
   push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build-windows:
-    runs-on: windows-latest
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: Linux-x86_64
+            artifact: Luthier-Linux-VST3
+          - os: macos-latest
+            name: macOS-Universal
+            artifact: Luthier-macOS-VST3
+          - os: windows-latest
+            name: Windows-x86_64
+            artifact: Luthier-Windows-VST3
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libasound2-dev \
+            libx11-dev \
+            libxext-dev \
+            libxrandr-dev \
+            libxinerama-dev \
+            libxcursor-dev \
+            libfreetype6-dev \
+            libglu1-mesa-dev \
+            libcurl4-openssl-dev
+
+      - name: Cache JUCE
+        uses: actions/cache@v4
         with:
-          submodules: recursive
-      - uses: ilammy/msvc-dev-cmd@v1
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
+          path: build/_deps
+          key: juce-7.0.12-${{ runner.os }}-${{ hashFiles('CMakeLists.txt') }}
+
       - name: Configure
-        run: cmake -S . -B build -A x64
-      - name: Build VST3
-        run: cmake --build build --config Release --target ResonanzSteel_VST3
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Stage plugin
+        shell: bash
+        run: |
+          mkdir -p dist
+          find build/Luthier_artefacts -name "*.vst3" -type d -exec cp -R {} dist/ \;
+          find build/Luthier_artefacts -name "*.app" -type d -exec cp -R {} dist/ \;
+          find build/Luthier_artefacts -type f -name "Luthier" -exec cp {} dist/ \;
+          find build/Luthier_artefacts -type f -name "Luthier.exe" -exec cp {} dist/ \;
+          ls -R dist
+
       - name: Upload VST3
         uses: actions/upload-artifact@v4
         with:
-          name: Resonanz-Steel-VST3-Windows
-          path: build/ResonanzSteel_artefacts/Release/VST3/
+          name: ${{ matrix.artifact }}
+          path: dist/**
           if-no-files-found: error
+          retention-days: 30
+
+  offline-dsp-test:
+    name: Offline DSP smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build offline renderer
+        run: |
+          g++ -O2 -std=c++17 -ISource/dsp tools/offline_render.cpp -o render
+
+      - name: Render demo
+        run: ./render demo.wav
+
+      - name: Check output is finite and audible
+        run: |
+          python3 - <<'PY'
+          import wave, array, math, sys
+          w = wave.open('demo.wav')
+          data = array.array('h', w.readframes(w.getnframes()))
+          peak = max(abs(x) for x in data) / 32768.0
+          rms = math.sqrt(sum(x * x for x in data) / len(data)) / 32768.0
+          print(f'peak={peak:.3f} rms={rms:.4f}')
+          if peak <= 0.05 or peak > 1.0 or rms <= 0.005:
+              sys.exit('DSP output looks wrong')
+          PY
