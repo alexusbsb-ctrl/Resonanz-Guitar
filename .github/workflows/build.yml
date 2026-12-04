@@ -1,0 +1,27 @@
+name: Build Resonanz Steel
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Configure
+        run: cmake -S . -B build -A x64
+      - name: Build VST3
+        run: cmake --build build --config Release --target ResonanzSteel_VST3
+      - name: Upload VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: Resonanz-Steel-VST3-Windows
+          path: build/ResonanzSteel_artefacts/Release/VST3/
+          if-no-files-found: error
