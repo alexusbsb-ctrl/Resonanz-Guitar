@@ -29,7 +29,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout ResonanzSteelAudioProcessor:
     return { p.begin(), p.end() };
 }
 
-void ResonanzSteelAudioProcessor::prepareToPlay(double sampleRate, int)
+void ResonanzSteelAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
 {
     currentSampleRate = sampleRate;
     for (auto& v : voices) v.delay.assign(static_cast<size_t>(sampleRate / 35.0) + 8, 0.0f);
@@ -119,16 +119,26 @@ void ResonanzSteelAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     const float body = getParam(parameters, "body");
     const float gain = juce::Decibels::decibelsToGain(getParam(parameters, "output"));
 
-    int eventIndex = 0;
     auto event = midi.cbegin();
+    const auto eventEnd = midi.cend();
     for (int s = 0; s < buffer.getNumSamples(); ++s)
     {
-        while (event != midi.cend() && (*event).first == s)
+        while (event != eventEnd)
         {
-            const auto msg = (*event).second;
-            if (msg.isNoteOn()) noteOn(msg.getNoteNumber(), msg.getFloatVelocity());
-            else if (msg.isNoteOff()) noteOff(msg.getNoteNumber());
-            ++event; ++eventIndex;
+            const auto metadata = *event;
+            if (metadata.samplePosition > s)
+                break;
+
+            // JUCE 8 exposes MidiMessageMetadata, not the old pair<sample, message>.
+            if (metadata.samplePosition == s)
+            {
+                const auto& message = metadata.getMessage();
+                if (message.isNoteOn())
+                    noteOn(message.getNoteNumber(), message.getFloatVelocity());
+                else if (message.isNoteOff())
+                    noteOff(message.getNoteNumber());
+            }
+            ++event;
         }
 
         float left = 0.0f, right = 0.0f;
