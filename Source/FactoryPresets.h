@@ -1,6 +1,3 @@
-#### 4. `Source/FactoryPresets.h`
-*(Ajustado para extrair o máximo contraste entre os 6 presets usando o novo motor modal acústico + Thiran allpass)*
-```cpp
 #pragma once
 
 #include <array>
@@ -39,7 +36,7 @@ constexpr FactoryPreset makePreset (const char* name, float pick, float pickup,
 // - Taylor 814ce: Grand Auditorium moderno (agudos cristalinos, brilho harmonico estendido)
 // - Taylor GS Mini: Corpo reduzido 122Hz (foco medio-agudo percusivo e ataque agil)
 inline constexpr std::array<FactoryPreset, 6> kFactoryPresets {{
-    makePreset ("Default",                    0.20f, 0.13f, 0.68f, 0.30f, 0.76f, 0.22f, 0.00f, 0.26f, 0.70f,  0.0f),
+    makePreset ("Default",                    0.22f, 0.14f, 0.65f, 0.32f, 0.72f, 0.20f, 0.00f, 0.24f, 0.68f,  0.0f),
     makePreset ("Martin D-28 (inspirado)",    0.29f, 0.15f, 0.66f, 0.22f, 0.90f, 0.14f, 0.00f, 0.00f, 0.76f,  0.5f),
     makePreset ("Martin D-18 (inspirado)",    0.25f, 0.16f, 0.52f, 0.44f, 0.64f, 0.11f, 0.02f, 0.00f, 0.52f,  1.2f),
     makePreset ("Martin 000-28 (inspirado)",  0.36f, 0.21f, 0.58f, 0.32f, 0.78f, 0.09f, 0.00f, 0.00f, 0.68f,  0.8f),

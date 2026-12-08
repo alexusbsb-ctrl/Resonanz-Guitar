@@ -279,3 +279,12 @@ private:
     StrumArpEngine strumArp;
     SafetyOutputStage safety;
 
+    std::vector<float> roomDelayL, roomDelayR;
+    std::size_t roomTapL = 0, roomTapR = 0, roomWriteIdx = 0;
+    float roomLpL = 0.0f, roomLpR = 0.0f;
+    std::vector<TriggerEvent> blockEvents;
+    uint32_t triggerCounter = 0;
+    float pitchBendRatio = 1.0f;
+};
+
+} // namespace resonanz::dsp

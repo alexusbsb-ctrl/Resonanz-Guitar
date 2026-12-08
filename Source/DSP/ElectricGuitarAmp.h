@@ -1,6 +1,3 @@
-#### 2. `Source/DSP/ElectricGuitarAmp.h`
-*(Adiciona o **Ressonador Modal de Corpo Acústico** de 3 modos quando `drive <= 0.005f`, mantendo o pré-amp valvulado e gabinete 1x12 quando `drive > 0.005f`)*
-```cpp
 #pragma once
 
 #include <algorithm>

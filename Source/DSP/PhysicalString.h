@@ -56,6 +56,8 @@ public:
         dcPrevOut = 0.0f;
         coilZ1 = 0.0f;
         coilZ2 = 0.0f;
+        coilY1 = 0.0f;
+        coilY2 = 0.0f;
         energyEstimate = 0.0f;
         releaseGain = 1.0f;
         baseFrequencyHz = 110.0f;
@@ -81,6 +83,8 @@ public:
         dcPrevOut = 0.0f;
         coilZ1 = 0.0f;
         coilZ2 = 0.0f;
+        coilY1 = 0.0f;
+        coilY2 = 0.0f;
 
         baseFrequencyHz = 440.0f * std::pow (2.0f, (static_cast<float> (noteNumber) - 69.0f) / 12.0f);
         baseFrequencyHz = std::clamp (baseFrequencyHz, 35.0f, 2600.0f);
@@ -228,3 +232,90 @@ public:
     bool isActive() const noexcept { return active; }
     bool isHeld() const noexcept { return noteHeld; }
     int getMidiNote() const noexcept { return midiNote; }
+    uint64_t getAgeSamples() const noexcept { return ageSamples; }
+
+
+private:
+    float readDelayLinear (float delaySamples) const noexcept
+    {
+        if (delayLine.empty())
+            return 0.0f;
+
+        const float delay = std::clamp (delaySamples, 0.0f,
+                                        static_cast<float> (delayLine.size() - 2));
+        const auto whole = static_cast<std::size_t> (delay);
+        const float fraction = delay - static_cast<float> (whole);
+        const auto i0 = (writeIndex + delayLine.size() - whole) % delayLine.size();
+        const auto i1 = (i0 + delayLine.size() - 1) % delayLine.size();
+        return delayLine[i0] * (1.0f - fraction) + delayLine[i1] * fraction;
+    }
+
+    float readDelayThiran (float delaySamples) noexcept
+    {
+        if (delayLine.empty())
+            return 0.0f;
+
+        const float delay = std::clamp (delaySamples, 1.0f,
+                                        static_cast<float> (delayLine.size() - 2));
+        const auto whole = static_cast<std::size_t> (delay);
+        const float fraction = delay - static_cast<float> (whole);
+        const auto index = (writeIndex + delayLine.size() - whole) % delayLine.size();
+        const float input = delayLine[index];
+        const float coefficient = (1.0f - fraction) / (1.0f + fraction);
+        const float output = coefficient * (input - thiranPrevOut) + thiranPrevIn;
+        thiranPrevIn = input;
+        thiranPrevOut = std::isfinite (output) ? output : 0.0f;
+        return thiranPrevOut;
+    }
+
+    void updateCoilFilter (const StringParams& params) noexcept
+    {
+        // Modelo simples de ressonancia de captador magnetico, ajustado por posicao/brilho.
+        const float resonance = 2600.0f + 5200.0f * std::clamp (params.brightness, 0.0f, 1.0f)
+                              - 1800.0f * std::clamp (params.pickupPosition, 0.06f, 0.35f);
+        const float q = 0.65f + 1.1f * std::clamp (params.brightness, 0.0f, 1.0f);
+        const float omega = 6.28318530718f * std::clamp (resonance, 500.0f,
+                                  static_cast<float> (sampleRate * 0.42)) /
+                                  static_cast<float> (sampleRate);
+        const float alpha = std::sin (omega) / (2.0f * q);
+        const float a0 = 1.0f + alpha;
+        coilB0 = 1.0f / a0;
+        coilB1 = (-2.0f * std::cos (omega)) / a0;
+        coilB2 = 1.0f / a0;
+        coilA1 = (-2.0f * std::cos (omega)) / a0;
+        coilA2 = (1.0f - alpha) / a0;
+    }
+
+    float processCoilFilter (float input) noexcept
+    {
+        const float output = coilB0 * input + coilB1 * coilZ1 + coilB2 * coilZ2
+                           - coilA1 * coilY1 - coilA2 * coilY2;
+        coilZ2 = coilZ1;
+        coilZ1 = input;
+        coilY2 = coilY1;
+        coilY1 = std::isfinite (output) ? output : 0.0f;
+        return coilY1;
+    }
+
+    double sampleRate = 44100.0;
+    std::vector<float> delayLine;
+    std::size_t writeIndex = 0;
+    bool active = false;
+    bool noteHeld = false;
+    int midiNote = -1;
+    uint64_t ageSamples = 0;
+    float lpState = 0.0f;
+    float thiranPrevIn = 0.0f, thiranPrevOut = 0.0f;
+    float apPrevIn = 0.0f, apPrevOut = 0.0f;
+    float dcPrevIn = 0.0f, dcPrevOut = 0.0f;
+    float coilZ1 = 0.0f, coilZ2 = 0.0f;
+    float coilY1 = 0.0f, coilY2 = 0.0f;
+    float coilB0 = 1.0f, coilB1 = 0.0f, coilB2 = 0.0f;
+    float coilA1 = 0.0f, coilA2 = 0.0f;
+    float energyEstimate = 0.0f;
+    float releaseGain = 1.0f;
+    float baseFrequencyHz = 110.0f;
+    float currentPitchRatio = 1.0f;
+};
+
+} // namespace resonanz::dsp
