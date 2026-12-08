@@ -41,3 +41,12 @@ O workflow `.github/workflows/build-windows.yml` está configurado **exclusivame
    C:\Program Files\Common Files\VST3\
    ```
 3. Reescaneie os plugins na sua DAW e carregue **Resonanz Guitar** em uma faixa de instrumento MIDI.
+
+
+## Presets de timbre
+
+O seletor no cabecalho (e a lista de programas do DAW) inclui:
+
+- **Default**: valores originais.
+- **1938 Martin D-18**: baseado em uma gravacao de um Martin D-18 de 1938 (dreadnought de mogno).
+  Timbre quente com graves fortes, agudos suaves, sustain longo, sem drive, em modo Strum.

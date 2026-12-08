@@ -102,6 +102,13 @@ ResonanzGuitarAudioProcessorEditor::ResonanzGuitarAudioProcessorEditor (Resonanz
     initCombo (limiterModeBox, limiterModeLabel, limiterModeAtt, "limiterMode", "Safety Mode",
                { "Limiter + Soft Clip", "Soft Clip Only", "Brickwall Limiter" });
 
+    for (int i = 0; i < processorRef.getNumPrograms(); ++i)
+        presetBox.addItem (processorRef.getProgramName (i), i + 1);
+    presetBox.setSelectedId (processorRef.getCurrentProgram() + 1, juce::dontSendNotification);
+    presetBox.onChange = [this] { processorRef.setCurrentProgram (presetBox.getSelectedId() - 1); };
+    presetBox.setTooltip ("Preset de timbre");
+    addAndMakeVisible (presetBox);
+
     setSize (880, 936);
     startTimerHz (30);
 }
@@ -243,6 +250,7 @@ void ResonanzGuitarAudioProcessorEditor::paint (juce::Graphics& g)
 void ResonanzGuitarAudioProcessorEditor::resized()
 {
     constexpr int controlsOffset = 396;
+    presetBox.setBounds (366, 16, 170, 26);
     playSurface.setBounds (16, 72, 848, 382);
 
     auto placeKnob = [controlsOffset] (KnobControl& k, int x, int y, int w, int h)

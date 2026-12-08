@@ -29,6 +29,54 @@ ResonanzGuitarAudioProcessor::ResonanzGuitarAudioProcessor()
     limiterModeParam    = apvts.getRawParameterValue ("limiterMode");
 }
 
+namespace
+{
+struct SoundPreset
+{
+    const char* name;
+    std::vector<std::pair<const char*, float>> values; // valores reais (nao normalizados)
+};
+
+// Preset 1: valores padrao. Preset 2: inspirado na gravacao do Martin D-18 (1938):
+// dreadnought de mogno, timbre quente (centroide ~1.9 kHz), graves fortes,
+// agudos suaves, sustain longo e sinal limpo, sem saturacao.
+const std::vector<SoundPreset>& getSoundPresets()
+{
+    static const std::vector<SoundPreset> presets {
+        { "Default", { { "pickPos", 0.22f }, { "pickupPos", 0.14f }, { "brightness", 0.65f },
+                       { "damping", 0.32f }, { "sustain", 0.72f }, { "stiffness", 0.20f },
+                       { "palmMute", 0.0f }, { "drive", 0.24f }, { "tone", 0.68f } } },
+        { "1938 Martin D-18", { { "pickPos", 0.18f }, { "pickupPos", 0.12f }, { "brightness", 0.52f },
+                                { "damping", 0.42f }, { "sustain", 0.84f }, { "stiffness", 0.24f },
+                                { "palmMute", 0.0f }, { "drive", 0.0f }, { "tone", 0.50f },
+                                { "playMode", 1.0f }, { "strumDir", 2.0f },
+                                { "strumSpeed", 22.0f }, { "strumHumanize", 0.35f } } },
+    };
+    return presets;
+}
+}
+
+int ResonanzGuitarAudioProcessor::getNumPrograms() { return static_cast<int> (getSoundPresets().size()); }
+
+const juce::String ResonanzGuitarAudioProcessor::getProgramName (int index)
+{
+    const auto& presets = getSoundPresets();
+    if (index < 0 || index >= static_cast<int> (presets.size()))
+        return {};
+    return presets[static_cast<std::size_t> (index)].name;
+}
+
+void ResonanzGuitarAudioProcessor::setCurrentProgram (int index)
+{
+    const auto& presets = getSoundPresets();
+    if (index < 0 || index >= static_cast<int> (presets.size()))
+        return;
+    currentProgram = index;
+    for (const auto& [id, value] : presets[static_cast<std::size_t> (index)].values)
+        if (auto* param = apvts.getParameter (id))
+            param->setValueNotifyingHost (param->convertTo0to1 (value));
+}
+
 void ResonanzGuitarAudioProcessor::queueUiNote (int stringIndex, int midiNote, float velocity) noexcept
 {
     if (midiNote < 0 || midiNote > 127 || ! std::isfinite (velocity))
@@ -209,9 +257,9 @@ void ResonanzGuitarAudioProcessor::processBlock (juce::AudioBuffer<float>& buffe
 
     // Obtem BPM do host DAW (padrao 120 BPM caso nao disponivel)
     double bpm = 120.0;
-    if (auto* currentPlayHead = getPlayHead())
+    if (auto* audioPlayHead = getPlayHead())
     {
-        if (auto pos = currentPlayHead->getPosition())
+        if (auto pos = audioPlayHead->getPosition())
         {
             if (auto hostBpm = pos->getBpm())
             {

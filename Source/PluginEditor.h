@@ -43,6 +43,8 @@ private:
     ResonanzLookAndFeel lookAndFeel;
     ResonanzPlaySurface playSurface;
 
+    juce::ComboBox presetBox;
+
     // Secao 1: Physical Modeling & Tone
     KnobControl pickPosKnob, pickupPosKnob, brightnessKnob, dampingKnob, sustainKnob;
     KnobControl stiffnessKnob, palmMuteKnob, driveKnob, toneKnob;

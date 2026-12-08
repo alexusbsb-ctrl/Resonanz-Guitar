@@ -27,10 +27,10 @@ public:
     bool isMidiEffect() const override { return false; }
     double getTailLengthSeconds() const override { return 4.5; }
 
-    int getNumPrograms() override { return 1; }
-    int getCurrentProgram() override { return 0; }
-    void setCurrentProgram (int) override {}
-    const juce::String getProgramName (int) override { return "Default"; }
+    int getNumPrograms() override;
+    int getCurrentProgram() override { return currentProgram; }
+    void setCurrentProgram (int index) override;
+    const juce::String getProgramName (int index) override;
     void changeProgramName (int, const juce::String&) override {}
 
     void getStateInformation (juce::MemoryBlock& destData) override;
@@ -58,6 +58,7 @@ private:
         float velocity = 0.8f;
     };
 
+    int currentProgram = 0;
     juce::AudioProcessorValueTreeState apvts;
     resonanz::dsp::GuitarSynthEngine engine;
     juce::AbstractFifo uiNoteFifo { 256 };
