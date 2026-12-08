@@ -26,13 +26,6 @@ struct SynthParams
     LimiterMode limiterMode = LimiterMode::LimiterAndSoftClip;
 };
 
-/**
- * Motor completo do Resonanz Guitar:
- * - 12 vozes fisicas (6 cordas com sobreposicao limpa de ressonancia)
- * - Motor de Strumming e Arpeggio integrado
- * - Preamp/Tone de guitarra eletrica
- * - Estagio de saida seguro com Limiter/Soft-Clipper e protecao contra NaN/Denormals
- */
 class GuitarSynthEngine
 {
 public:
@@ -49,6 +42,12 @@ public:
         strumArp.prepare (sampleRate);
         safety.prepare (sampleRate);
 
+        const std::size_t roomBufSize = static_cast<std::size_t> (std::ceil (sampleRate * 0.04)) + 16;
+        roomDelayL.assign (roomBufSize, 0.0f);
+        roomDelayR.assign (roomBufSize, 0.0f);
+        roomTapL = static_cast<std::size_t> (std::round (sampleRate * 0.0115)); // 11.5 ms
+        roomTapR = static_cast<std::size_t> (std::round (sampleRate * 0.0173)); // 17.3 ms
+
         blockEvents.reserve (static_cast<std::size_t> (std::max (64, maxBlockSize)));
         reset();
     }
@@ -61,6 +60,11 @@ public:
         ampR.reset();
         strumArp.reset();
         safety.reset();
+        std::fill (roomDelayL.begin(), roomDelayL.end(), 0.0f);
+        std::fill (roomDelayR.begin(), roomDelayR.end(), 0.0f);
+        roomWriteIdx = 0;
+        roomLpL = 0.0f;
+        roomLpR = 0.0f;
         blockEvents.clear();
         stringVoiceIndices.fill (-1);
         triggerCounter = 0;
@@ -85,8 +89,6 @@ public:
         strumArp.handleNoteOff (sampleOffset, midiNote, params.performance, blockEvents);
     }
 
-    // Nota disparada pela interface, sem passar pelo capturador Strum/Arpeggio.
-    // stringIndex 0..5 reutiliza a mesma voz da corda; -1 e usado pelo piano.
     void pushStringNoteOn (int sampleOffset, int stringIndex, int midiNote, float velocity, const SynthParams&)
     {
         if (midiNote < 0 || midiNote > 127 || ! std::isfinite (velocity))
@@ -116,12 +118,20 @@ public:
             return a.sampleOffset < b.sampleOffset;
         });
 
-        ampL.updateFilters (params.tone);
-        ampR.updateFilters (std::clamp (params.tone - 0.04f, 0.0f, 1.0f));
+        const bool acousticMode = (params.drive <= 0.005f);
+
+        // Micro-assimetria entre canais L/R simula captacao estereo (braco vs cavalete)
+        ampL.updateFilters (params.tone, params.stringParams.pickupPosition, params.stringParams.brightness);
+        ampR.updateFilters (std::clamp (params.tone - 0.035f, 0.0f, 1.0f),
+                            std::clamp (params.stringParams.pickupPosition + 0.012f, 0.08f, 0.30f),
+                            params.stringParams.brightness);
+
         safety.setCeilingDb (params.limiterCeilingDb);
         safety.setMode (params.limiterMode);
 
         const float masterGain = std::pow (10.0f, std::clamp (params.outputGainDb, -24.0f, 12.0f) / 20.0f);
+        const float stereoWidth = acousticMode ? 0.016f : 0.011f;
+        const float roomMix = acousticMode ? 0.14f : 0.04f;
         std::size_t evIndex = 0;
 
         for (int i = 0; i < numSamples; ++i)
@@ -143,25 +153,39 @@ public:
                 if (! voices[static_cast<std::size_t> (v)].isActive())
                     continue;
 
-                const float s = voices[static_cast<std::size_t> (v)].processSample (params.stringParams);
-                // Panorama estereo sutil baseado na corda/nota para largura realista na DAW
-                const float pan = std::clamp ((static_cast<float> (voices[static_cast<std::size_t> (v)].getMidiNote()) - 60.0f) * 0.012f, -0.22f, 0.22f);
+                const float s = voices[static_cast<std::size_t> (v)].processSample (params.stringParams, acousticMode);
+                const float pan = std::clamp ((static_cast<float> (voices[static_cast<std::size_t> (v)].getMidiNote()) - 60.0f) * stereoWidth, -0.28f, 0.28f);
                 sumL += s * (0.5f - pan * 0.5f) * 1.45f;
                 sumR += s * (0.5f + pan * 0.5f) * 1.45f;
             }
 
-            // Estagio de preamp / timbre de guitarra eletrica
-            const float outL = ampL.processSample (sumL, params.drive) * masterGain;
-            const float outR = ampR.processSample (sumR, params.drive) * masterGain;
+            float outL = ampL.processSample (sumL, params.drive);
+            float outR = ampR.processSample (sumR, params.drive);
 
-            left[i] = outL;
+            // Reflexoes iniciais de ambiente de estudio (early reflections estereo cruzadas)
+            if (! roomDelayL.empty())
+            {
+                const std::size_t rSize = roomDelayL.size();
+                const std::size_t readIdxL = (roomWriteIdx + rSize - roomTapL) % rSize;
+                const std::size_t readIdxR = (roomWriteIdx + rSize - roomTapR) % rSize;
+
+                roomLpL = roomLpL + 0.35f * (roomDelayR[readIdxR] - roomLpL);
+                roomLpR = roomLpR + 0.35f * (roomDelayL[readIdxL] - roomLpR);
+
+                roomDelayL[roomWriteIdx] = outL;
+                roomDelayR[roomWriteIdx] = outR;
+                roomWriteIdx = (roomWriteIdx + 1) % rSize;
+
+                outL += roomLpL * roomMix;
+                outR += roomLpR * roomMix;
+            }
+
+            left[i] = outL * masterGain;
             if (right != nullptr)
-                right[i] = outR;
+                right[i] = outR * masterGain;
         }
 
         blockEvents.clear();
-
-        // Estagio final obrigatorio: sanitizacao NaN/Inf/denormals + soft-clipper + brickwall limiter
         safety.processBlock (left, right, numSamples);
     }
 
@@ -182,7 +206,6 @@ private:
     {
         int selected = -1;
 
-        // Uma nova palhetada na mesma corda substitui a vibracao anterior.
         if (stringIndex >= 0 && stringIndex < 6)
         {
             const int previous = stringVoiceIndices[static_cast<std::size_t> (stringIndex)];
@@ -190,7 +213,6 @@ private:
                 selected = previous;
         }
 
-        // No fluxo MIDI/piano, reutiliza uma voz com a mesma nota.
         if (selected < 0 && stringIndex < 0)
         {
             for (int index = 0; index < kNumVoices; ++index)
@@ -256,9 +278,4 @@ private:
     ElectricGuitarAmp ampR;
     StrumArpEngine strumArp;
     SafetyOutputStage safety;
-    std::vector<TriggerEvent> blockEvents;
-    uint32_t triggerCounter = 0;
-    float pitchBendRatio = 1.0f;
-};
 
-} // namespace resonanz::dsp
